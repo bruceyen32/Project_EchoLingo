@@ -14,6 +14,61 @@ export default function PlayerView({ words: initialWords, onClose }: { words: Us
   
   const synth = window.speechSynthesis;
   const currentUtterance = useRef<SpeechSynthesisUtterance | null>(null);
+
+  // Setup Media Session API for background playback controls
+  useEffect(() => {
+    if ('mediaSession' in navigator) {
+      const session = navigator.mediaSession;
+      
+      // Set metadata
+      const w = activeWords[currentIndex];
+      if (w) {
+        session.metadata = new MediaMetadata({
+          title: w.word,
+          artist: 'EchoLingo',
+          album: 'English Learning',
+          artwork: [
+            {
+              src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect fill="%230f172a" width="96" height="96"/><rect fill="url(%23grad)" width="96" height="96"/><text x="50%" y="50%" font-size="50" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="white" font-family="system-ui">E</text><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%2314b8a6"/><stop offset="100%" style="stop-color:%236366f1"/></linearGradient></defs></svg>',
+              sizes: '96x96',
+              type: 'image/svg+xml',
+            }
+          ]
+        });
+      }
+
+      // Handle play/pause button
+      session.setActionHandler('play', () => {
+        setIsPlaying(true);
+      });
+      session.setActionHandler('pause', () => {
+        setIsPlaying(false);
+      });
+
+      // Handle next/previous
+      session.setActionHandler('nexttrack', () => {
+        handleNext();
+      });
+      session.setActionHandler('previoustrack', () => {
+        if (currentIndex > 0) {
+          synth.cancel();
+          setCurrentIndex(prev => prev - 1);
+        }
+      });
+
+      // Update playback state
+      session.playbackState = isPlaying ? 'playing' : 'paused';
+    }
+  }, [currentIndex, isPlaying, activeWords]);
+  
+  const handleNext = () => {
+    synth.cancel();
+    if (currentIndex + 1 < activeWords.length) {
+      setCurrentIndex(prev => prev + 1);
+    } else {
+      setCurrentIndex(0);
+    }
+  };
   
   const speak = (text: string, lang: string = 'en-US', onEnd?: () => void) => {
     synth.cancel();
@@ -83,15 +138,6 @@ export default function PlayerView({ words: initialWords, onClose }: { words: Us
     }
     return () => synth.cancel();
   }, [currentIndex, isPlaying, activeWords.length]);
-
-  const handleNext = () => {
-    synth.cancel();
-    if (currentIndex + 1 < activeWords.length) {
-      setCurrentIndex(prev => prev + 1);
-    } else {
-      setCurrentIndex(0);
-    }
-  };
 
   const handleToggle = () => {
     if (isPlaying) {
