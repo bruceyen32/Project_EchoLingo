@@ -1,0 +1,41 @@
+{
+  "SchemaName": "AudioLearn",
+  "Models": {
+    "UserProfile": {
+      "Type": "document",
+      "CollectionName": "users",
+      "Security": {
+        "Read": "isOwner",
+        "Create": "isOwner",
+        "Update": "isOwner",
+        "Delete": "isOwner"
+      },
+      "OwnerField": "uid",
+      "Fields": {
+        "uid": { "Type": "string", "Required": true },
+        "level": { "Type": "number", "Required": true },
+        "assessed": { "Type": "boolean", "Required": true }
+      }
+    },
+    "UserWord": {
+      "Type": "document",
+      "CollectionName": "userWords",
+      "Security": {
+        "Read": "isOwner",
+        "Create": "isOwner",
+        "Update": "isOwner",
+        "Delete": "isOwner"
+      },
+      "OwnerField": "userId",
+      "Fields": {
+        "userId": { "Type": "string", "Required": true },
+        "word": { "Type": "string", "Required": true },
+        "meaning": { "Type": "string", "Required": true },
+        "sentences": { "Type": "string[]", "Required": true },
+        "status": { "Type": "string", "Required": true },
+        "lastReviewed": { "Type": "timestamp" },
+        "addedAt": { "Type": "timestamp", "Required": true }
+      }
+    }
+  }
+}
